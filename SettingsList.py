@@ -4388,6 +4388,18 @@ class SettingInfos:
         default        = True,
     )
 
+    widescreen = Checkbutton(
+        gui_text       = '16:9 Widescreen',
+        shared         = False,
+        cosmetic       = True,
+        gui_tooltip    = '''\
+            Renders the game in 16:9 anamorphic widescreen
+            instead of 4:3. Set your emulator, upscaler, or
+            TV to stretch the picture to 16:9.
+        ''',
+        default        = False,
+    )
+
     correct_model_colors = Checkbutton(
         gui_text       = 'Item Model Colors Match Cosmetics',
         shared         = False,

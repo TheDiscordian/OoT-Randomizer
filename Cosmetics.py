@@ -1000,6 +1000,42 @@ def patch_song_names(rom: Rom, settings: Settings, log: CosmeticsLog, symbols: d
     rom.write_bytes(symbols['CFG_SONG_NAMES'], bytes_to_write)
     log.display_custom_song_names = settings.display_custom_song_names
 
+def patch_widescreen(rom: Rom, settings: Settings, log: CosmeticsLog, symbols: dict[str, int]) -> None:
+    # Render in 16:9 anamorphic widescreen, 424x240 instead of 320x240
+    # Widescreen hack by Theboy181 and Admentus, ported from Patcher64+
+    if not settings.widescreen:
+        return
+
+    with open(data_path('widescreen.json')) as stream:
+        widescreen_patches = json.load(stream)
+
+    # Each entry is "address vanilla widescreen"; leave any address the
+    # randomizer has already written to alone, and report how many were left
+    skipped = 0
+    for entry in widescreen_patches:
+        address, vanilla, widescreen = entry.split()
+        address = int(address, 16)
+        vanilla, widescreen = bytes.fromhex(vanilla), bytes.fromhex(widescreen)
+        current = bytes(rom.read_bytes(address, len(vanilla)))
+        if current == vanilla:
+            rom.write_bytes(address, widescreen)
+        elif current != widescreen:
+            skipped += 1
+    if skipped > 0:
+        log.errors.append(f"Widescreen: {skipped} of {len(widescreen_patches)} patches skipped, ROM did not contain the expected data.")
+
+    # Widen gScreenWidth, which boot.asm displaces out of Main and into the
+    # payload, so search for the store instead of patching a fixed address:
+    #   addiu t6, r0, 0x0140 / lui at, 0x8010 / sw t6, 0xE500 (at)
+    payload_start = rom.sym('PAYLOAD_START')
+    payload_end = (rom.patch_symbols['PAYLOAD_END'] - 0x80400000) + 0x3480000 # convert from RAM to ROM address
+    payload = bytes(rom.read_bytes(payload_start, payload_end - payload_start))
+    screen_width_store = payload.find(bytes.fromhex('3C018010AC2EE500'))
+    if screen_width_store < 0:
+        log.errors.append("Widescreen: screen width not found in the payload, the 3D view will stay 4:3.")
+    else:
+        rom.write_int16(payload_start + screen_width_store - 2, 424)
+
 legacy_cosmetic_data_headers: list[int] = [
     0x03481000,
     0x03480810,
@@ -1007,6 +1043,7 @@ legacy_cosmetic_data_headers: list[int] = [
 
 patch_sets: dict[int, dict[str, Any]] = {}
 global_patch_sets: list[Callable[[Rom, Settings, CosmeticsLog, dict[str, int]], None]] = [
+    patch_widescreen,
     patch_targeting,
     patch_music,
     patch_tunic_colors,
