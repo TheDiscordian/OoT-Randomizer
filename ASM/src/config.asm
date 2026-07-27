@@ -347,4 +347,7 @@ CFG_BOSSES:
 .endarea
 ; Bosses are listed twice, first 12 are sorted by the same order as the dungeon entrances (including the 3 with no bosses), then 9 in the usual dungeon order.
 
+CFG_DPAD_ITEM_SWITCHING:
+.byte 0x01
+
 .align 4

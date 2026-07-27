@@ -3,6 +3,7 @@
 #include "trade_quests.h"
 
 extern uint8_t CFG_DISPLAY_DPAD;
+extern uint8_t CFG_DPAD_ITEM_SWITCHING;
 
 //unknown 00 is a pointer to some vector transformation when the sound is tied to an actor. actor + 0x3E, when not tied to an actor (map), always 80104394
 //unknown 01 is always 4 in my testing
@@ -176,7 +177,12 @@ void draw_dpad_and_menu_utilities() {
             if (z64_file.energy_capacity > 10 * 0x10)
                 top_main_dpad += 8;
         }
-        sprite_draw(db, &dpad_sprite, 0, left_main_dpad, top_main_dpad, 16, 16);
+        // Reached via the dungeon info check above even when the HUD is off, so
+        // draw the sprite only for the feature that actually wants it.
+        if ((DISPLAY_DPAD && CFG_DISPLAY_DPAD) ||
+            (CFG_DPAD_DUNGEON_INFO_ENABLE && (CAN_DRAW_DUNGEON_INFO || CAN_DRAW_WORLD_INFO))) {
+            sprite_draw(db, &dpad_sprite, 0, left_main_dpad, top_main_dpad, 16, 16);
+        }
 
         // Menu dpad, items screen
         if (CAN_DRAW_DUNGEON_INFO && CFG_DPAD_DUNGEON_INFO_ENABLE) {

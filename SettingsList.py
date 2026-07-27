@@ -4388,6 +4388,22 @@ class SettingInfos:
         default        = True,
     )
 
+    dpad_item_switching = Checkbutton(
+        gui_text       = 'D-Pad Item Switching',
+        shared         = False,
+        cosmetic       = True,
+        gui_tooltip    = '''\
+            Lets the D-Pad switch items during play: toggling iron
+            and hover boots, using the child trade item, and playing
+            the ocarina. Also shows the D-Pad HUD icon.
+
+            Disabling this makes the D-Pad behave as it does in the
+            vanilla game. Switching trade items on the pause screen
+            is unaffected, as trade item shuffle depends on it.
+        ''',
+        default        = True,
+    )
+
     correct_model_colors = Checkbutton(
         gui_text       = 'Item Model Colors Match Cosmetics',
         shared         = False,

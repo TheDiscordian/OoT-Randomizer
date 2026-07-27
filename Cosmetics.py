@@ -37,6 +37,15 @@ def patch_dpad(rom: Rom, settings: Settings, log: CosmeticsLog, symbols: dict[st
         rom.write_byte(symbols['CFG_DISPLAY_DPAD'], 0x00)
 
 
+def patch_dpad_item_switching(rom: Rom, settings: Settings, log: CosmeticsLog, symbols: dict[str, int]) -> None:
+    # Switch items with the D-Pad, and show the D-Pad icons that go with it
+    if settings.dpad_item_switching:
+        rom.write_byte(rom.sym('CFG_DPAD_ITEM_SWITCHING'), 0x01)
+    else:
+        rom.write_byte(rom.sym('CFG_DPAD_ITEM_SWITCHING'), 0x00)
+    log.dpad_item_switching = settings.dpad_item_switching
+
+
 def patch_dpad_info(rom: Rom, settings: Settings, log: CosmeticsLog, symbols: dict[str, int]) -> None:
     # Display D-Pad HUD in pause menu for either dungeon info or equips
     if settings.dpad_dungeon_menu:
@@ -1007,6 +1016,7 @@ legacy_cosmetic_data_headers: list[int] = [
 
 patch_sets: dict[int, dict[str, Any]] = {}
 global_patch_sets: list[Callable[[Rom, Settings, CosmeticsLog, dict[str, int]], None]] = [
+    patch_dpad_item_switching,
     patch_targeting,
     patch_music,
     patch_tunic_colors,
