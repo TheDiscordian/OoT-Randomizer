@@ -4397,7 +4397,7 @@ class SettingInfos:
             instead of 4:3. Set your emulator, upscaler, or
             TV to stretch the picture to 16:9.
         ''',
-        default        = False,
+        default        = True,
     )
 
     correct_model_colors = Checkbutton(
