@@ -30,8 +30,9 @@ Gfx setup_db[] = {
     gsDPPipeSync(),
 
     gsSPLoadGeometryMode(0),
+    // Widened to the real screen width by gfx_init, this being a static list
     gsDPSetScissor(G_SC_NON_INTERLACE,
-                  0, 0, Z64_SCREEN_WIDTH, Z64_SCREEN_HEIGHT),
+                  0, 0, Z64_SCREEN_WIDTH_VANILLA, Z64_SCREEN_HEIGHT),
 
     gsDPSetOtherMode(G_AD_DISABLE | G_CD_DISABLE |
         G_CK_NONE | G_TC_FILT |
@@ -279,6 +280,16 @@ void close_rando_display_buffer() {
 }
 
 void gfx_init() {
+    // Widescreen renders at 424 pixels wide, so widen the overlay scissor to
+    // match or everything we draw stays clipped to the vanilla 320
+    for (uint32_t i = 0; i < sizeof(setup_db) / sizeof(setup_db[0]); i++) {
+        if ((setup_db[i].hi >> 24) == G_SETSCISSOR) {
+            gDPSetScissor(&setup_db[i], G_SC_NON_INTERLACE,
+                          0, 0, Z64_SCREEN_WIDTH, Z64_SCREEN_HEIGHT);
+            break;
+        }
+    }
+
     rando_display_buffer_init();
     file_t title_static = {
         NULL, z64_file_select_static_vaddr, z64_file_select_static_vsize
