@@ -1000,6 +1000,24 @@ def patch_song_names(rom: Rom, settings: Settings, log: CosmeticsLog, symbols: d
     rom.write_bytes(symbols['CFG_SONG_NAMES'], bytes_to_write)
     log.display_custom_song_names = settings.display_custom_song_names
 
+def patch_extended_draw_distance(rom: Rom, settings: Settings, log: CosmeticsLog, symbols: dict[str, int]) -> None:
+    # Draw actors from further away by disabling the forward uncull-zone
+    # check in the actor culling function
+    # Extended draw distance hack by Admentus, ported from Patcher64+
+    if not settings.extended_draw_distance:
+        return
+
+    # NOP the c.lt.s comparing the actor's projected depth against its
+    # forward uncull zone; leave the address alone if the randomizer has
+    # already written to it
+    address = 0xA9A970
+    vanilla, extended = bytes.fromhex('4608003C'), bytes.fromhex('0001003C')
+    current = bytes(rom.read_bytes(address, len(vanilla)))
+    if current == vanilla:
+        rom.write_bytes(address, extended)
+    elif current != extended:
+        log.errors.append("Extended Draw Distance: patch skipped, ROM did not contain the expected data.")
+
 legacy_cosmetic_data_headers: list[int] = [
     0x03481000,
     0x03480810,
@@ -1007,6 +1025,7 @@ legacy_cosmetic_data_headers: list[int] = [
 
 patch_sets: dict[int, dict[str, Any]] = {}
 global_patch_sets: list[Callable[[Rom, Settings, CosmeticsLog, dict[str, int]], None]] = [
+    patch_extended_draw_distance,
     patch_targeting,
     patch_music,
     patch_tunic_colors,

@@ -433,6 +433,7 @@
             "default_targeting",
             "display_dpad",
             "dpad_dungeon_menu",
+            "extended_draw_distance",
             "correct_model_colors",
             "randomize_all_cosmetics",
             "uninvert_y_axis_in_first_person_camera",

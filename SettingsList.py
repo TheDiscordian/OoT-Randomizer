@@ -4388,6 +4388,19 @@ class SettingInfos:
         default        = True,
     )
 
+    extended_draw_distance = Checkbutton(
+        gui_text       = 'Extended Draw Distance',
+        shared         = False,
+        cosmetic       = True,
+        gui_tooltip    = '''\
+            Increases the game's draw distance for objects,
+            so they appear from much further away.
+            Does not work on all objects. May cause lag,
+            especially on console.
+        ''',
+        default        = False,
+    )
+
     correct_model_colors = Checkbutton(
         gui_text       = 'Item Model Colors Match Cosmetics',
         shared         = False,
